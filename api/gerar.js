@@ -1,41 +1,24 @@
-import fs from "fs";
-import path from "path";
-import PizZip from "pizzip";
-import Docxtemplater from "docxtemplater";
+const fs = require("fs");
+const path = require("path");
+const PizZip = require("pizzip");
+const Docxtemplater = require("docxtemplater");
 
-export const config = {
-  runtime: "nodejs"
-};
-
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Método não permitido" });
+    res.status(405).send("Método não permitido");
+    return;
   }
-
   try {
-    const modeloPath = path.join(process.cwd(), "modelo.docx");
-    const content = fs.readFileSync(modeloPath, "binary");
-
-    const zip = new PizZip(content);
-    const doc = new Docxtemplater(zip, {
-      paragraphLoop: true,
-      linebreaks: true,
-    });
-
+    const buffer = fs.readFileSync(path.join(process.cwd(), "modelo.docx"), "binary");
+    const zip = new PizZip(buffer);
+    const doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
     doc.render(req.body);
-
-    const buffer = doc.getZip().generate({ type: "nodebuffer" });
-
-    res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    );
+    const out = doc.getZip().generate({ type: "nodebuffer" });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     res.setHeader("Content-Disposition", "attachment; filename=documento.docx");
-
-    return res.send(buffer);
-
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erro ao gerar documento" });
+    res.send(out);
+  } catch (e) {
+    console.error("Erro gerar docx:", e);
+    res.status(500).send("Erro ao gerar documento");
   }
-}
+};

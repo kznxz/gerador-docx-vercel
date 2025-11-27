@@ -1,0 +1,9 @@
+
+{
+  "name": "vercel-docx-generator",
+  "version": "1.0.0",
+  "dependencies": {
+    "pizzip": "^3.1.1",
+    "docxtemplater": "^3.29.0"
+  }
+}

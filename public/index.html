@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gerar Documento</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 24px auto; padding: 16px; }
+    label { display:block; margin-top:12px; font-weight:600; }
+    input[type=text] { width:100%; padding:8px; margin-top:6px; box-sizing:border-box; }
+    button { margin-top:16px; padding:10px 16px; font-size:16px; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+  <h1>Gerar Documento – Proposta Carta</h1>
+
+  <form id="form">
+    <label>NOME REDE
+      <input name="NOME REDE" required>
+    </label>
+    <label>FUNCIONARIO
+      <input name="FUNCIONARIO" required>
+    </label>
+    <label>RG
+      <input name="RG" required>
+    </label>
+    <label>CPF
+      <input name="CPF" required>
+    </label>
+    <label>ENDERECO
+      <input name="ENDERECO" required>
+    </label>
+    <label>NOME REDE DE SUPERMERCADOS
+      <input name="NOME REDE DE SUPERMERCADOS" required>
+    </label>
+    <label>NOME COMERCIAL
+      <input name="NOME COMERCIAL" required>
+    </label>
+    <label>NOME (contato)
+      <input name="NOME" required>
+    </label>
+    <label>TELEFONE
+      <input name="TELEFONE" required>
+    </label>
+
+    <button type="submit">Gerar DOCX</button>
+  </form>
+
+  <script>
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = Object.fromEntries(new FormData(e.target).entries());
+
+      const res = await fetch("/api/gerar", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) {
+        alert("Erro ao gerar documento");
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "documento-gerado.docx";
+      a.click();
+    });
+  </script>
+
+</body>
+</html>
